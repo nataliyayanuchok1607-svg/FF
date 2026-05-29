@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Finance Tracker</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;
+background:#f8f6f4;
+color:#1e1e1f;
+}
+.app{
+max-width:430px;
+margin:auto;
+padding:20px 18px 120px;
+min-height:100vh;
+}
+.header{
+margin-top:10px;
+margin-bottom:24px;
+}
+.title{
+font-size:34px;
+font-weight:700;
+}
+.sub{
+color:#8f8f95;
+margin-top:4px;
+}
+.card{
+background:#fff;
+border-radius:28px;
+padding:24px;
+box-shadow:0 10px 30px rgba(0,0,0,.05);
+margin-bottom:16px;
+}
+.balance{
+background:linear-gradient(135deg,#f8e7e8,#fff);
+}
+.balance-value{
+font-size:42px;
+font-weight:700;
+margin:12px 0;
+}
+.row{
+display:flex;
+gap:12px;
+}
+.small{
+flex:1;
+}
+.label{
+font-size:13px;
+color:#8f8f95;
+margin-bottom:6px;
+}
+.section{
+margin-top:28px;
+margin-bottom:16px;
+font-size:20px;
+font-weight:700;
+}
+.transaction{
+background:#fff;
+padding:16px;
+border-radius:22px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+box-shadow:0 8px 20px rgba(0,0,0,.04);
+}
+.transaction-left{
+display:flex;
+gap:14px;
+align-items:center;
+}
+.icon{
+width:44px;
+height:44px;
+border-radius:14px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+}
+.name{
+font-weight:600;
+margin-bottom:4px;
+}
+.cat{
+font-size:12px;
+color:#8f8f95;
+}
+.amount{
+font-weight:700;
+}
+.fab{
+position:fixed;
+right:24px;
+bottom:90px;
+width:64px;
+height:64px;
+border:none;
+border-radius:50%;
+background:linear-gradient(135deg,#efbcc2,#e7aab3);
+color:white;
+font-size:34px;
+box-shadow:0 10px 25px rgba(231,170,179,.45);
+}
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.35);
+display:none;
+align-items:flex-end;
+}
+.modal.open{
+display:flex;
+}
+.sheet{
+background:white;
+width:100%;
+max-width:430px;
+margin:auto;
+border-radius:28px 28px 0 0;
+padding:24px;
+}
+.sheet-title{
+font-size:22px;
+font-weight:700;
+margin-bottom:18px;
+}
+input,select{
+width:100%;
+padding:16px;
+border-radius:16px;
+border:1px solid #ece7e3;
+margin-bottom:14px;
+font-size:16px;
+}
+.save{
+width:100%;
+padding:18px;
+border:none;
+border-radius:18px;
+background:#e7aab3;
+color:white;
+font-size:16px;
+font-weight:600;
+}
+.stats{
+display:flex;
+gap:12px;
+margin-top:14px;
+}
+.stats .card{
+margin-bottom:0;
+padding:18px;
+}
+.empty{
+text-align:center;
+color:#8f8f95;
+padding:30px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+<div class="title">Финансы</div>
+<div class="sub">Soft Feminine + Minimal Clean</div>
+</div>
+
+<div class="card balance">
+<div class="label">Общий баланс</div>
+<div class="balance-value" id="balance">€ 0</div>
+
+<div class="stats">
+<div class="card small">
+<div class="label">Доходы</div>
+<div id="income">€ 0</div>
+</div>
+
+<div class="card small">
+<div class="label">Расходы</div>
+<div id="expense">€ 0</div>
+</div>
+</div>
+</div>
+
+<div class="section">Последние операции</div>
+
+<div id="transactions"></div>
+
+</div>
+
+<button class="fab" onclick="openModal()">+</button>
+
+<div class="modal" id="modal">
+<div class="sheet">
+
+<div class="sheet-title">Новая операция</div>
+
+<select id="type">
+<option value="expense">Расход</option>
+<option value="income">Доход</option>
+</select>
+
+<input id="name" placeholder="Название">
+
+<select id="category">
+<option>Продукты</option>
+<option>Дом</option>
+<option>Красота</option>
+<option>Транспорт</option>
+<option>Рестораны</option>
+<option>Здоровье</option>
+<option>Путешествия</option>
+<option>Зарплата</option>
+<option>Фриланс</option>
+</select>
+
+<input id="amount" type="number" placeholder="Сумма">
+
+<button class="save" onclick="saveTransaction()">Сохранить</button>
+
+</div>
+</div>
+
+<script>
+const ICONS={
+'Продукты':'🛒',
+'Дом':'🏠',
+'Красота':'✨',
+'Транспорт':'🚕',
+'Рестораны':'🍷',
+'Здоровье':'💊',
+'Путешествия':'✈️',
+'Зарплата':'💼',
+'Фриланс':'💻'
+};
+
+const COLORS={
+'Продукты':'#edf7f1',
+'Дом':'#fdecee',
+'Красота':'#fdf2e7',
+'Транспорт':'#eef3ff',
+'Рестораны':'#fff0f0',
+'Здоровье':'#edf7ff',
+'Путешествия':'#f3eefc',
+'Зарплата':'#e8f3ec',
+'Фриланс':'#eef3ff'
+};
+
+let transactions=JSON.parse(localStorage.getItem('finance_data')||'[]');
+
+function openModal(){
+document.getElementById('modal').classList.add('open');
+}
+
+document.getElementById('modal').addEventListener('click',e=>{
+if(e.target.id==='modal'){
+document.getElementById('modal').classList.remove('open');
+}
+});
+
+function saveTransaction(){
+
+const type=document.getElementById('type').value;
+const name=document.getElementById('name').value;
+const category=document.getElementById('category').value;
+const amount=parseFloat(document.getElementById('amount').value);
+
+if(!name||!amount)return;
+
+transactions.unshift({
+id:Date.now(),
+type,
+name,
+category,
+amount
+});
+
+localStorage.setItem('finance_data',JSON.stringify(transactions));
+
+document.getElementById('modal').classList.remove('open');
+
+document.getElementById('name').value='';
+document.getElementById('amount').value='';
+
+render();
+}
+
+function render(){
+
+const wrap=document.getElementById('transactions');
+
+if(transactions.length===0){
+wrap.innerHTML='<div class="empty">Пока нет операций</div>';
+}else{
+
+wrap.innerHTML='';
+
+transactions.forEach(t=>{
+
+const div=document.createElement('div');
+div.className='transaction';
+
+div.innerHTML=`
+<div class="transaction-left">
+<div class="icon" style="background:${COLORS[t.category]}">
+${ICONS[t.category]}
+</div>
+
+<div>
+<div class="name">${t.name}</div>
+<div class="cat">${t.category}</div>
+</div>
+</div>
+
+<div class="amount" style="color:${t.type==='expense'?'#d66':'#6aa57d'}">
+${t.type==='expense'?'-':'+'}€ ${t.amount}
+</div>
+`;
+
+wrap.appendChild(div);
+
+});
+
+}
+
+const income=transactions
+.filter(t=>t.type==='income')
+.reduce((a,b)=>a+b.amount,0);
+
+const expense=transactions
+.filter(t=>t.type==='expense')
+.reduce((a,b)=>a+b.amount,0);
+
+const balance=income-expense;
+
+document.getElementById('income').innerText='€ '+income.toFixed(0);
+document.getElementById('expense').innerText='€ '+expense.toFixed(0);
+document.getElementById('balance').innerText='€ '+balance.toFixed(0);
+
+}
+
+render();
+</script>
+
+</body>
+</html>
